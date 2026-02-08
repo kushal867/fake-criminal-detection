@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Status - SafeBank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--text);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: zoomIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .icon-box {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 2.5rem;
+        }
+
+        .success-icon {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 2px solid var(--success);
+        }
+
+        .error-icon {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+            border: 2px solid var(--error);
+        }
+
+        h1 { margin-bottom: 1rem; }
+        p { color: #94a3b8; line-height: 1.6; }
+
+        .details {
+            text-align: left;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin: 2rem 0;
+            font-size: 0.875rem;
+        }
+
+        .details div {
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .details span:first-child { font-weight: 600; color: #64748b; }
+
+        .back-btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        {% if status == 'success' %}
+            <div class="icon-box success-icon">✓</div>
+            <h1>Application Approved</h1>
+            <p>Your identity has been verified by our AI system. Your account will be active shortly.</p>
+        {% else %}
+            <div class="icon-box error-icon">✕</div>
+            <h1>Application Flagged</h1>
+            <p>Our security system has detected potential inconsistencies or security risks associated with these details.</p>
+            <div style="margin-top: 1rem; padding: 0.5rem; background: rgba(239, 68, 68, 0.1); border-radius: 8px; color: var(--error); font-weight: 600;">
+                Criminal Record Match Found
+            </div>
+        {% endif %}
+
+        <div class="details">
+            <div><span>Name:</span> <span>{{ application.name }}</span></div>
+            <div><span>Phone:</span> <span>{{ application.phone }}</span></div>
+            <div><span>Nagrita:</span> <span>{{ application.nagrita_number }}</span></div>
+            <div><span>Status:</span> <span>{{ status|capfirst }}</span></div>
+        </div>
+
+        <a href="/" class="back-btn">Back to Home</a>
+    </div>
+</body>
+</html>

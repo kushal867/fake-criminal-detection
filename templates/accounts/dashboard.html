@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Dashboard - SafeBank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #0f172a;
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-card h3 { color: #94a3b8; font-size: 0.875rem; margin: 0; }
+        .stat-card p { font-size: 2rem; font-weight: 700; margin: 0.5rem 0 0; }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 3rem 0 1rem;
+            color: var(--text);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        th, td {
+            padding: 1.25rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .danger { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .success { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+
+        .log-payload {
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .back-link {
+            color: var(--primary);
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Application Form</a>
+        <h1>Intelligence Analytics Dashboard</h1>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Total Internal Apps</h3>
+                <p>{{ applications.count }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>External Webhook Hits</h3>
+                <p>{{ logs.count }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Flagged</h3>
+                <p>
+                    {% with count1=applications|dictsort:"is_criminal"|last|yesno:"count,0" count2=logs|dictsort:"is_alert"|last|yesno:"count,0" %}
+                    AUTO-DETECT ACTIVE
+                    {% endwith %}
+                </p>
+            </div>
+        </div>
+
+        <div class="section-title">Internal Applications</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Nagrita</th>
+                    <th>Address</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>{{ app.name }}</td>
+                    <td>{{ app.phone }}</td>
+                    <td>{{ app.nagrita_number }}</td>
+                    <td>{{ app.address }}</td>
+                    <td>
+                        <span class="status-badge {% if app.is_criminal %}danger{% else %}success{% endif %}">
+                            {% if app.is_criminal %}FLAGGED{% else %}VERIFIED{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="section-title">AI Webhook Detection Logs (External Hits)</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Timestamp</th>
+                    <th>Result</th>
+                    <th>Payload Snippet</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.event_type }}</td>
+                    <td>{{ log.detected_at|date:"M d, H:i:s" }}</td>
+                    <td>
+                        <span class="status-badge {% if log.is_alert %}danger{% else %}success{% endif %}">
+                            {% if log.is_alert %}CRIMINAL DETECTED{% else %}PROCESS SUCCESS{% endif %}
+                        </span>
+                    </td>
+                    <td class="log-payload">{{ log.payload }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
